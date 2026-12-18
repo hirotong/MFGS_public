@@ -32,7 +32,7 @@ python view.py -s <path to COLMAP or NeRF Synthetic dataset> -m <path to trained
 
 ```bash
 # download
-git clone https://github.com:hirotong/Self-supervisedGaussianSplatting.git --recursive
+git clone https://github.com/hirotong/MFGS_public.git --recursive
 
 # if you already clone the repo, you can initialize the submodules by
 git submodule update --init --recursive
@@ -51,7 +51,7 @@ pip install .
 
 ## Data preparation
 
-Download the [Real](https://drive.google.com/file/d/1glBuy4Zc1Oy5RoR3DbBznKibU340RfCV/view?usp=sharing) and [Synthetic](https://drive.google.com/file/d/168zTU4n_yNdE4Rz-_6ip1ggdXybH6E1Y/view?usp=sharing) dataset from [Google Drive](https://drive.google.com/drive/folders/1eqllCExPDLphJK6cM33iDTZgeNOxmmNB?usp=sharing) and uncompress the dataset to your prefered location.
+Download the Real and Synthetic datasets from the [CSIRO Data Access Portal (DAP)](http://hdl.handle.net/102.100.100/779754?index=1) and uncompress them to your preferred location.
 
 The data are organized as:
 ```
