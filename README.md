@@ -51,7 +51,7 @@ pip install .
 
 ## Data preparation
 
-Download the Real and Synthetic datasets from the [CSIRO Data Access Portal (DAP)](http://hdl.handle.net/102.100.100/779754?index=1) and uncompress them to your preferred location.
+Download the Real and Synthetic datasets from the [CSIRO Data Access Portal (DAP)](http://hdl.handle.net/102.100.100/779754?index=1) or [Google Drive](https://drive.google.com/drive/folders/1dXx8hocjn0L7mejOqECT8oMziSiL5g74?usp=sharing), and uncompress them to your preferred location.
 
 The data are organized as:
 ```
