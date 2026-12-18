@@ -46,11 +46,7 @@ class Scene:
         self.train_vcameras = {}
         self.test_vcameras = {}
 
-        # if os.path.exists(os.path.join(args.source_path, "sparse")):
-        if False:
-            scene_info = sceneLoadTypeCallbacks["Colmap"](args.source_path, args.images, args.eval)
-
-        elif os.path.exists(os.path.join(args.source_path, "transforms_train.json")):
+        if os.path.exists(os.path.join(args.source_path, "transforms_train.json")):
             if os.path.exists(os.path.join(args.source_path, "cameras_reformat.npz")):
                 print("Found cameras_reformat.npz file, assuming Zivid data set!")
                 scene_info = sceneLoadTypeCallbacks["RotReal"](
@@ -87,6 +83,9 @@ class Scene:
             else:
                 print("Found transforms_train.json file, assuming Blender data set!")
                 scene_info = sceneLoadTypeCallbacks["Blender"](args.source_path, args.white_background, args.eval)
+
+        elif os.path.exists(os.path.join(args.source_path, "sparse")):
+            scene_info = sceneLoadTypeCallbacks["Colmap"](args.source_path, args.images, args.eval)
 
         else:
             assert False, "Could not recognize scene type!"

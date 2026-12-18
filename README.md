@@ -34,20 +34,57 @@ python view.py -s <path to COLMAP or NeRF Synthetic dataset> -m <path to trained
 # download
 git clone https://github.com/hirotong/MFGS_public.git --recursive
 
-# if you already clone the repo, you can initialize the submodules by
+# initialize the submodules
 git submodule update --init --recursive
 
-# if you have an environment used for 3dgs, use it
-# if not, create a new environment
+# create and activate the environment
 conda env create --file environment.yml
-conda activate s2gs
+conda activate mfgs
 
-# install 2dgs rasterizer
+# install nvdiffrast (requires --no-build-isolation)
+pip install git+https://github.com/NVlabs/nvdiffrast.git --no-build-isolation
+
+# install 2dgs rasterizer and other submodules
+# we set CC/CXX to the conda compilers to ensure compatibility with CUDA 11.8
+export CC=$CONDA_PREFIX/bin/x86_64-conda-linux-gnu-gcc
+export CXX=$CONDA_PREFIX/bin/x86_64-conda-linux-gnu-g++
+export CPATH=$CONDA_PREFIX/include:$CPATH
+
 cd submodules/diff-surfel-rasterization
 pip install .
 cd ../simple-knn
 pip install .
 ```
+
+### Alternative: Installation with `uv` (Faster)
+
+If you have [uv](https://github.com/astral-sh/uv) installed, you can set up the environment much faster:
+
+```bash
+# Create and activate venv
+uv venv --python 3.8
+source .venv/bin/activate
+
+# Install main dependencies (with index strategy for pytorch)
+uv pip install -r requirements.txt --index-strategy unsafe-best-match
+
+# Install pytorch3d
+uv pip install "git+https://github.com/facebookresearch/pytorch3d.git@v0.7.4" --no-build-isolation
+
+# Install nvdiffrast (requires --no-build-isolation)
+uv pip install git+https://github.com/NVlabs/nvdiffrast.git --no-build-isolation
+
+# install 2dgs rasterizer and other submodules
+# Note: if your system GCC is > 11, you may need to use gcc-11/g++-11
+# export CC=gcc-11
+# export CXX=g++-11
+
+cd submodules/diff-surfel-rasterization
+uv pip install . --no-build-isolation
+cd ../simple-knn
+uv pip install . --no-build-isolation
+```
+
 
 ## Data preparation
 
@@ -73,6 +110,35 @@ where the `<case>.mp4` is a video we create for mask extraction with [Track-Anyt
 ### Prepare your own dataset (zivid only)
 
 Please follow the [instuction](process_zivid/README.md) to prepare your own zivid dataset.
+
+### Prepare your own dataset (COLMAP)
+
+You can use COLMAP datasets directly with MFGS. For moving object separation on a turntable, use the reformatted pipeline below so that object rotation poses and scale are computed:
+
+1. **Direct Training (Static Scene / 2DGS)**:
+   You can run standard static 2DGS training directly on a COLMAP `dense` or `sparse` folder (without `--rotation`, since raw COLMAP poses do not encode turntable motion):
+   ```bash
+   python train.py -s <path/to/colmap/dense> -m <output path> --eval
+   ```
+
+2. **Reformatted Pipeline (Recommended for Turntable Objects)**:
+   To align the coordinate system to the object center and enable mask-free separation, use the conversion script:
+   ```bash
+   # Convert COLMAP to Zivid/RotReal format
+   python process_colmap/colmap_to_zivid.py -s <path/to/colmap/dense> -o data/my_dataset
+
+   # [Manual] Open data/my_dataset/points3D.ply in CloudCompare,
+   # crop to object only, and save as data/my_dataset/point_cloud_processed.ply
+
+   # Reformat poses based on the cropped point cloud
+   python process_zivid/post_process.py -d data/my_dataset -s reformat
+
+   # Train (mask-free separation settings; see Training section below)
+   python train.py -s data/my_dataset -m <output path> --eval -w --rotation \
+       --lambda_confidence 0.0 --lambda_reg3d 50.0 \
+       --lambda_zero_one 0.1 --lambda_zero_one_3d 0.1 \
+       --reg3d_from_iter 5000 --zero_one_from_iter 5000 --zero_one_3d_from_iter 5000
+   ```
 
 ## Training
 MFGS separates the turning object from the static background without masks. Train with the settings used in `scripts/ssgs/`.
